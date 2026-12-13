@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.NavigateNext
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -43,6 +44,13 @@ fun StudioScreen() {
     var current by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     val frame = frames.getOrElse(current) { AnimationFrame() }
+
+    LaunchedEffect(playing, frames.size) {
+        while (playing && frames.isNotEmpty()) {
+            delay(180)
+            current = (current + 1) % frames.size
+        }
+    }
 
     fun updateFrame(newFrame: AnimationFrame) {
         frames = frames.toMutableList().also { it[current] = newFrame }
@@ -127,7 +135,7 @@ fun StudioScreen() {
                     }
                 }
                 Text(
-                    if (playing) "Preview mode: pilih frame untuk berpindah. Pemutaran otomatis akan ditambahkan pada tahap berikutnya."
+                    if (playing) "Preview berjalan otomatis pada 5,5 FPS. Tekan Stop Preview untuk menghentikan."
                     else "Gambar langsung dengan jari pada area kanvas. Gunakan Blank atau Duplicate untuk membuat frame.",
                     color = Color.LightGray, fontSize = 11.sp
                 )
